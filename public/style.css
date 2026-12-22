@@ -68,3 +68,5 @@ body.dark .btn{background:#cdb396;color:#24332f}body.dark .btn.secondary{backgro
 .input:focus,.select:focus,textarea:focus{border-color:#b89c7c;box-shadow:0 0 0 3px #b89c7c24}
 .icon-button,.chip,.collapse-btn{transition:background .2s,transform .2s}.icon-button:hover,.chip:hover,.collapse-btn:hover{transform:translateY(-1px)}
 @media(max-width:620px){.sidebar .brand-mark{width:46px;height:46px}.auth-visual img{width:82px;height:82px}.hero{min-height:220px}}
+
+.cover-upload{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cover-upload img{width:100px;height:140px;object-fit:contain;border-radius:8px;background:var(--bg)}.cover-upload img[hidden]{display:none}#coverFile{max-width:100%;padding:8px}
