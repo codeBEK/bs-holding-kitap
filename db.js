@@ -27,7 +27,7 @@ async function read(){
   c.query('SELECT * FROM public.users'),c.query('SELECT * FROM public.books'),
   c.query('SELECT * FROM public.loans'),c.query('SELECT * FROM public.reading_history'),
   c.query('SELECT * FROM public.book_requests')]);
- const books=b.rows.map(x=>({id:x.id,title:x.title,titleRu:x.title_ru||'',author:x.author,category:x.category||'',description:x.description||'',descriptionRu:x.description_ru||'',cover:x.cover||'',total:x.total}));
+ const books=b.rows.map(x=>({id:x.id,title:x.title,titleRu:x.title_ru||'',author:x.author,category:x.category||'',description:x.description||'',descriptionRu:x.description_ru||'',cover:x.cover||'',total:x.total,inventoryNumber:x.inventory_number||''}));
  const names=new Map(books.map(x=>[x.id,x.title]));
  return {
   users:u.rows.filter(x=>x.role!=='admin').map(x=>({id:x.id,name:x.full_name,phone:x.phone,password:JSON.parse(x.password_hash),createdAt:iso(x.created_at)})),
@@ -46,7 +46,7 @@ async function save(d){
   else await c.query('DELETE FROM public.'+table);
  }
  for(const x of d.users)await c.query('INSERT INTO public.users (id,full_name,phone,password_hash,role,created_at) VALUES ($1,$2,$3,$4,$5,$6)',[x.id,x.name,x.phone,JSON.stringify(x.password),'reader',x.createdAt]);
- for(const x of d.books)await c.query('INSERT INTO public.books (id,title,title_ru,author,category,description,description_ru,cover,total) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',[x.id,x.title,x.titleRu||'',x.author,x.category||'',x.description||'',x.descriptionRu||'',x.cover||'',x.total]);
+ for(const x of d.books)await c.query('INSERT INTO public.books (id,title,title_ru,author,category,description,description_ru,cover,total,inventory_number) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',[x.id,x.title,x.titleRu||'',x.author,x.category||'',x.description||'',x.descriptionRu||'',x.cover||'',x.total,x.inventoryNumber||'']);
  for(const x of d.loans)await c.query('INSERT INTO public.loans (id,book_id,user_id,borrower_name,borrower_phone,reason,borrowed_at,due_date,returned_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',[x.id,x.bookId,x.userId||null,x.name,x.phone||null,x.reason||'',x.issuedAt,x.dueDate,x.returnedAt||null]);
  for(const x of d.reading)await c.query('INSERT INTO public.reading_history (id,user_id,book_id,note,read_at) VALUES ($1,$2,$3,$4,$5)',[x.id,x.userId,x.bookId,x.note||'',x.createdAt]);
  for(const x of d.suggestions)await c.query('INSERT INTO public.book_requests (id,user_id,title,author,reason,status,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)',[x.id,x.userId,x.title,x.author||'',x.reason||'',x.status==='reviewed'?'approved':'pending',x.createdAt]);
